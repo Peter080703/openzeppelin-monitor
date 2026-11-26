@@ -49,6 +49,21 @@ For high-availability setups, configure at least 3 (private) RPC endpoints with 
 | `**url.value**` | `String` | The RPC endpoint URL |
 | `**weight**` | `Number` | Load balancing weight (0-100) |
 
+### Check Stellar ledger retention
+
+Before adding a Stellar RPC URL to `rpc_urls`, check whether it retains the ledgers the Monitor might need to recover. The [Chain.Love Stellar API directory](https://stellar.chain.love/toolbox/apis) lists providers. Choose a Soroban JSON-RPC URL for the same Stellar network as your monitor.
+
+Set `STELLAR_RPC_URL` to the candidate URL and query [`getHealth`](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getHealth).
+
+```bash
+curl --fail --silent --show-error --max-time 15 "$STELLAR_RPC_URL" \
+  --header 'Accept: application/json' \
+  --header 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getHealth"}'
+```
+
+Check that `result.status` is `healthy` and that the ledger you need is between `result.oldestLedger` and `result.latestLedger`, inclusive. Check each fallback separately so that switching endpoints does not cut the recovery window short.
+
 ## Endpoint Management
 
 The endpoint manager handles
